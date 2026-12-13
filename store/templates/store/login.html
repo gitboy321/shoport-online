@@ -1,0 +1,1 @@
+{% extends 'store/base.html' %}{% block content %}<section class="panel"><h1>Welcome back</h1><p>Sign in to your Shoport account.</p><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="full">Sign in</button></form><p>New to Shoport? <a href="{% url 'register' %}">Create an account</a></p></section>{% endblock %}

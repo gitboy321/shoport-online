@@ -1,0 +1,72 @@
+{% extends 'store/base.html' %}{% load static %}{% block content %}
+<section class="hero premium-hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> THE CONSIDERED COLLECTION</div>
+    <h1>Everyday,<br><em>elevated.</em></h1>
+    <p>Style, technology and essentials thoughtfully brought together. Find the little things that make every day feel exceptional.</p>
+    <a class="button hero-button" href="#catalog">Explore the collection <span aria-hidden="true">↓</span></a>
+    <div class="hero-note">A thoughtful edit for the way you live.</div>
+  </div>
+  <div class="hero-art" aria-label="A selection of illustrative product designs">
+    <div class="art-main"><span class="art-label">THE DAILY EDIT</span><img src="{% static 'store/product-101.svg' %}" alt="Fashion collection illustration"><span class="art-foot">01 / STYLE</span></div>
+    <div class="art-small"><img src="{% static 'store/product-121.svg' %}" alt="Watch collection illustration"><span>02 / TIME</span></div>
+    <div class="art-small art-second"><img src="{% static 'store/product-131.svg' %}" alt="Technology collection illustration"><span>03 / SOUND</span></div>
+  </div>
+</section>
+<section class="section premium-catalog" id="catalog">
+  <div class="catalog-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> DISCOVER YOUR FAVORITES</div><h2>Shop the collection.</h2></div><p>Discover the pieces that fit your everyday.</p></div>
+  <div class="catalog-controls">
+    <div class="category-pills" role="group" aria-label="Product categories">
+      <a href="{% url 'home' %}?q={{ q|urlencode }}&amp;sort={{ sort|urlencode }}#catalog" data-category="" class="{% if not category %}selected{% endif %}" {% if not category %}aria-current="true"{% endif %}>All products</a>
+      {% for c in categories %}
+      <a href="{% url 'home' %}?category={{ c|urlencode }}&amp;q={{ q|urlencode }}&amp;sort={{ sort|urlencode }}#catalog" data-category="{{ c }}" class="{% if category == c %}selected{% endif %}" {% if category == c %}aria-current="true"{% endif %}>{{ c }}</a>
+      {% endfor %}
+    </div>
+    <form id="catalog-filter" class="filters" method="get" action="{% url 'home' %}#catalog">
+      <input type="hidden" name="category" value="{{ category }}">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input type="search" name="q" placeholder="Find something you love…" value="{{ q }}" aria-label="Search products" autocomplete="off">
+      </div>
+      <label class="sort-label" for="catalog-sort">Sort by</label>
+      <select id="catalog-sort" name="sort" aria-label="Sort products">
+        <option value="" {% if not sort %}selected{% endif %}>Featured</option>
+        <option value="low" {% if sort == 'low' %}selected{% endif %}>Price: low to high</option>
+        <option value="high" {% if sort == 'high' %}selected{% endif %}>Price: high to low</option>
+      </select>
+      <button class="search-submit" type="submit">Search</button>
+      <a id="catalog-clear" class="clear-filter" href="{% url 'home' %}#catalog">Clear</a>
+    </form>
+  </div>
+  <div class="results-toolbar">
+    <p id="catalog-status" role="status" aria-live="polite" aria-atomic="true">{{ products|length }} product{{ products|length|pluralize }}{% if category %} · {{ category }}{% endif %}</p>
+    <span class="catalog-progress" aria-hidden="true"></span>
+  </div>
+  <div id="catalog-results" class="grid catalog-results" aria-busy="false">
+    {% for product in products %}
+    <article class="product-card">
+      <div class="product-visual">
+        <a class="product-image-link" href="{% url 'product' product.pk %}" aria-label="View {{ product.name }}">
+          {% if product.image %}<img class="product-image" loading="lazy" decoding="async" src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<div class="image-placeholder">shoport.</div>{% endif %}
+        </a>
+        {% if user.is_authenticated %}
+        <form class="wishlist-action" method="post" action="{% url 'wish_toggle' product.pk %}">{% csrf_token %}<button type="submit" title="Toggle wishlist" aria-label="Toggle {{ product.name }} in wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20S3 14.8 3 8.8C3 4.5 8.3 2.5 12 7c3.7-4.5 9-2.5 9 1.8 0 6-9 11.2-9 11.2Z"/></svg></button></form>
+        {% endif %}
+        {% if not product.stock %}<span class="stock-tag">Sold out</span>{% endif %}
+      </div>
+      <div class="info">
+        <span class="eyebrow">{{ product.category }}</span>
+        <a class="name" href="{% url 'product' product.pk %}">{{ product.name }}</a>
+        <div class="product-meta"><strong class="price">₹{{ product.price }}</strong><small class="{% if product.stock %}in-stock{% endif %}">{% if product.stock %}In stock{% else %}Out of stock{% endif %}</small></div>
+        {% if product.stock %}
+          {% if user.is_authenticated %}<form class="product-actions" method="post" action="{% url 'add' product.pk %}">{% csrf_token %}<button class="outline" type="submit">Add to bag</button><button type="submit" name="buy" value="1">Buy now</button></form>
+          {% else %}<a class="button full" href="{% url 'login' %}?next={% url 'product' product.pk %}">Sign in to shop</a>{% endif %}
+        {% else %}<button class="full" disabled>Unavailable</button>{% endif %}
+      </div>
+    </article>
+    {% empty %}
+      <div class="catalog-empty"><span class="eyebrow">NO MATCHES</span><h3>Nothing quite like that.</h3><p>Try a different search or explore another collection.</p><a class="button" data-clear href="{% url 'home' %}#catalog">View all products</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

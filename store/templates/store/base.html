@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Shoport | Objects for everyday living{% endblock %}</title>
+<script>try { const saved=localStorage.getItem('shoport-theme'); if(saved==='dark'||saved==='light') document.documentElement.dataset.theme=saved; } catch(e) {}</script>
+<link rel="stylesheet" href="{% static 'store/style.css' %}">
+<link rel="stylesheet" href="{% static 'store/premium.css' %}">
+<script defer src="{% static 'store/premium.js' %}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="top">SHOPORT PORTFOLIO DEMO <span class="top-divider">·</span> USE FICTIONAL DETAILS ONLY</div>
+<header class="premium-header">
+  <a class="logo" href="{% url 'home' %}" aria-label="Shoport home">shoport<span>.</span></a>
+  <div class="actions">
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}<a class="staff-link" href="{% url 'dashboard' %}">Analytics</a>{% endif %}
+      <a href="{% url 'account' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>Account</span></a>
+      <a href="{% url 'orders' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg><span>Orders</span></a>
+      <a href="{% url 'wishlist' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20S3 14.8 3 8.8C3 4.5 8.3 2.5 12 7c3.7-4.5 9-2.5 9 1.8 0 6-9 11.2-9 11.2Z"/></svg><span>Wishlist</span></a>
+      <a href="{% url 'cart' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 7h14l2 14H3L5 7Z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg><span>Bag</span></a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="header-logout">Logout</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Sign in</a><a class="button register-button" href="{% url 'register' %}">Create account</a>
+    {% endif %}
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false" title="Switch theme">
+      <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.7 14.2A9.1 9.1 0 0 1 9.8 3.3 9 9 0 1 0 20.7 14.2Z"/></svg>
+      <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+  </div>
+</header>
+{% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+<main id="main-content">{% block content %}{% endblock %}</main>
+<footer class="premium-footer">
+  <div><a class="logo" href="{% url 'home' %}">shoport<span>.</span></a><p>Everyday objects. Considered living.</p></div>
+  <div><strong>Explore</strong><div class="footer-links"><a href="{% url 'home' %}#catalog">Collection</a>{% if user.is_authenticated %}<a href="{% url 'orders' %}">Your orders</a><a href="{% url 'account' %}">Your account</a>{% else %}<a href="{% url 'login' %}">Sign in</a>{% endif %}</div></div>
+  <div><strong>Shoport</strong><p>Test store · No real charges or shipping.</p><p>Support contact to be configured.</p></div>
+</footer>
+</body></html>

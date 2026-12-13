@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: shoport-luxe
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py seed_catalog && python manage.py setup_demo_admin && gunicorn shoport.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: shoport.settings_render
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shoport-demo-db
+          property: connectionString
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
+databases:
+  - name: shoport-demo-db
+    plan: free
+    ipAllowList: []
